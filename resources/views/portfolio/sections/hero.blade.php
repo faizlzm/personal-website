@@ -1,0 +1,8 @@
+<section id="home" class="hero {{ ($settings?->hero_animation ?? true) ? '' : 'no-motion' }}">
+<div class="hero-atmosphere" aria-hidden="true"><span></span><span></span><span></span></div>
+<div><p class="eyebrow">{{ $profile?->hero_eyebrow }}</p><h1>{{ $profile?->hero_headline ?? 'Built with logic.' }}<em>{{ $profile?->hero_editorial ?? 'Designed with purpose.' }}</em></h1><p class="intro">{{ $profile?->hero_description }}</p>
+<div class="actions"><a class="btn primary" href="{{ $visible('projects') ? '#projects' : route('portfolio.projects.index') }}">{{ $profile?->primary_cta ?? 'Explore my work' }} <svg class="icon" aria-hidden="true"><use href="#down-right"/></svg></a>
+@if($hasResume)<a class="btn" id="cv" href="{{ route('portfolio.cv.download') }}">{{ $profile?->secondary_cta ?? 'View CV' }} <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>@else<span class="btn" aria-disabled="true" title="CV not yet available">{{ $profile?->secondary_cta ?? 'View CV' }} (Unavailable)</span>@endif</div></div>
+<div class="portrait"><div class="portrait-art">@if($photo=$query->media($profile?->photo,true))<img class="profile-photo" fetchpriority="high" src="{{ $photo }}" alt="{{ $profile?->photo?->alt_text ?: $profile?->full_name }}">@else<div class="placeholder-art"><svg class="icon" aria-hidden="true"><use href="#user"/></svg><strong>Profile photo</strong></div>@endif</div><div class="nameplate"><strong>{{ $profile?->full_name }}</strong><small>{{ $profile?->professional_title }}</small></div></div>
+@if($visible('about'))<a class="down" href="#about" aria-label="Scroll to About"><svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>@endif
+</section>

@@ -1,0 +1,1 @@
+<p class="eyebrow">{{ $label }}</p><h2>{{ $sections->get($key)?->heading ?: $heading }}</h2>@if($subtitle = $sections->get($key)?->subtitle ?? ($subtitleDefault ?? null))<p class="muted">{{ $subtitle }}</p>@endif

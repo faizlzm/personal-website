@@ -1,0 +1,1 @@
+@if($url=$query->media($asset))<a class="btn" href="{{ $url }}" target="_blank" rel="noopener noreferrer" data-evidence data-kind="{{ $asset->mime_type==='application/pdf'?'pdf':'image' }}" data-label="{{ $label }}">{{ $label }} <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>@endif
