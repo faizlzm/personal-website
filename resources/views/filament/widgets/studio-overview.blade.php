@@ -16,7 +16,9 @@
                     <div class="studio-quickgrid">
                         <a class="studio-quick" href="{{ route('portfolio.home') }}" target="_blank" rel="noopener noreferrer"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-eye" class="studio-icon" /></span><span><b>View website</b><small>Open the public portfolio</small></span></a>
                         <a class="studio-quick" href="{{ route('portfolio.projects.index') }}" target="_blank" rel="noopener noreferrer"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-folder" class="studio-icon" /></span><span><b>Project catalogue</b><small>Browse published work</small></span></a>
-                        @foreach (['Create project'=>['heroicon-o-plus','Available in V0.5'],'Edit profile'=>['heroicon-o-pencil-square','Available in V0.5'],'Upload media'=>['heroicon-o-photo','Available in V0.6'],'Update CV'=>['heroicon-o-document-text','Available in V0.6']] as $label=>$info)
+                        <a class="studio-quick" href="{{ \App\Filament\Resources\Project\ProjectResource::getUrl('create') }}"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-plus" class="studio-icon" /></span><span><b>Create project</b><small>Save a new draft</small></span></a>
+                        <a class="studio-quick" href="{{ \App\Filament\Resources\Profile\ProfileResource::getUrl('edit', ['record'=>1]) }}"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-pencil-square" class="studio-icon" /></span><span><b>Edit profile</b><small>Update public profile text</small></span></a>
+                        @foreach (['Upload media'=>['heroicon-o-photo','Available in V0.6'],'Update CV'=>['heroicon-o-document-text','Available in V0.6']] as $label=>$info)
                             <div class="studio-quick studio-pending" aria-disabled="true"><span class="studio-iconbox"><x-filament::icon :icon="$info[0]" class="studio-icon" /></span><span><b>{{ $label }}</b><small>{{ $info[1] }}</small></span></div>
                         @endforeach
                     </div>
@@ -24,7 +26,7 @@
                 <section class="studio-card"><div class="studio-heading"><h3>Landing page preview</h3><a class="studio-textlink" href="{{ route('portfolio.home') }}" target="_blank" rel="noopener noreferrer">Open full site</a></div>
                     <div class="studio-preview"><div class="studio-preview-copy"><p class="studio-eyebrow">{{ $preview['eyebrow'] }}</p><h4>{{ $preview['headline'] }}</h4><p class="studio-editorial">{{ $preview['editorial'] }}</p><p class="studio-muted">{{ $preview['description'] }}</p></div><div class="studio-portrait">
                         @if($preview['photo'])<img src="{{ $preview['photo'] }}" alt="Profile photo" loading="lazy">@else<div class="studio-placeholder"><x-filament::icon icon="heroicon-o-user" class="studio-icon" /><small>PROFILE PHOTO</small></div>@endif
-                        <div class="studio-portrait-name"><b>{{ $preview['name'] }}</b><small>{{ $preview['role'] }}</small></div></div></div><p class="studio-caption">Live profile text · preview only. Edit controls will be added in V0.5.</p>
+                        <div class="studio-portrait-name"><b>{{ $preview['name'] }}</b><small>{{ $preview['role'] }}</small></div></div></div><p class="studio-caption">Live profile text · preview only. Use Edit profile to change the text.</p>
                 </section>
                 <section id="studio-content" class="studio-card studio-anchor"><div class="studio-heading"><h3>Content overview</h3><span class="studio-muted">{{ $totals['total'] }} records</span></div>
                     <div class="studio-tablewrap"><table class="studio-table"><thead><tr><th scope="col">Content</th><th scope="col">Total</th><th scope="col">Published</th><th scope="col">Draft</th><th scope="col">Pending</th></tr></thead><tbody>

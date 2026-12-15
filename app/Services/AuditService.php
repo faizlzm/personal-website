@@ -14,7 +14,7 @@ final class AuditService
     public function record(User $actor, string $action, Model $subject): ActivityLog
     {
         AdminGuard::authorize($actor);
-        if (!in_array($action, ['create_draft', 'save_draft', 'publish', 'unpublish', 'delete', 'upload', 'delete_media', 'create_resume', 'activate_resume', 'deactivate_resume', 'section_visibility'], true)) {
+        if (!in_array($action, ['create_content', 'update_content', 'create_draft', 'save_draft', 'publish', 'unpublish', 'delete', 'upload', 'delete_media', 'create_resume', 'activate_resume', 'deactivate_resume', 'section_visibility'], true)) {
             throw new InvalidArgumentException('Unknown audit action.');
         }
         return ActivityLog::create([
