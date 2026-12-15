@@ -31,16 +31,17 @@ final class StudioContentForm
             'area'=>Textarea::make($name)->maxLength($limit)->rows(5)->columnSpanFull(),
             'url'=>TextInput::make($name)->url()->maxLength(2048)->columnSpanFull(),
             'email'=>TextInput::make($name)->email()->maxLength($limit),
-            'int'=>TextInput::make($name)->integer()->minValue($name==='project_year'?1900:0)->maxValue($limit)->default($name==='sort_order'?0:null),
+            'int'=>TextInput::make($name)->integer()->minValue($name==='project_year'?1900:0)->maxValue($limit)->default($name==='sort_order'?0:(in_array($name,['photo_position_x','photo_position_y'],true)?50:null)),
             'decimal'=>TextInput::make($name)->numeric()->minValue(0)->maxValue($limit)->step(0.01),
             'bool'=>Toggle::make($name)->default($limit),
             'date'=>DatePicker::make($name)->format('Y-m-d'),
             'precision'=>Select::make($name)->options(['year'=>'Year','month'=>'Month','day'=>'Day']),
             'ref'=>Select::make($name)->label('Category')->searchable()->options(fn()=>('App\\Models\\'.$limit)::query()->orderBy('name')->pluck('name','id')->all()),
             'multi'=>Select::make($name)->label('Technologies')->multiple()->searchable()->options(fn()=>Technology::query()->orderBy('name')->pluck('name','id')->all())->default([])->columnSpanFull(),
-            'media'=>Select::make($name)->searchable()->options(fn()=>self::mediaOptions($limit))->helperText('Existing files only. Upload media in V0.6.')->columnSpanFull(),
+            'media'=>Select::make($name)->searchable()->options(fn()=>self::mediaOptions($limit))->label(match($name){'profile_photo_id'=>'Profile photo','cover_id'=>'Cover image','logo_id'=>'Logo','icon_id'=>'Technology icon','thumbnail_id'=>'Thumbnail','document_id'=>'Certificate file',default=>$name})->helperText('Upload files in Media library first.')->columnSpanFull(),
         };
-        if ($required || $name==='sort_order') $component->required();
+        if ($required || in_array($name,['sort_order','photo_position_x','photo_position_y'],true)) $component->required();
+        if (in_array($name,['photo_position_x','photo_position_y'],true)) $component->helperText('Image alignment, 0–100%. 50 is centered.');
         if ($name === 'show_credential_id') $component->helperText('Off by default; enable only if this ID may be made public.');
         if ($name === 'is_featured') $component->helperText('Maximum six published featured projects.');
         return $component;

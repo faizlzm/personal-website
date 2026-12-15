@@ -130,7 +130,7 @@ final class StudioContentManagementTest extends TestCase
         $before=Project::count(); $logs=ActivityLog::count();
         $this->reject(fn()=>$this->cms->create($this->admin,Project::class,['title'=>'Injected','status'=>'published']),'data');
         $this->reject(fn()=>$this->cms->create($this->admin,Project::class,['title'=>'Bad relationship','technology_ids'=>[999999]]),'technology_ids');
-        $this->reject(fn()=>$this->cms->update($this->admin,Profile::findOrFail(1),['profile_photo_id'=>1]),'data');
+        $this->reject(fn()=>$this->cms->update($this->admin,Profile::findOrFail(1),['id'=>2]),'data');
         $this->assertSame($before,Project::count()); $this->assertSame($logs,ActivityLog::count());
     }
 

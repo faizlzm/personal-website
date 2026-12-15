@@ -116,7 +116,7 @@ final class StudioContentService
         $rules = [];
         foreach ($fields as [$name,$type,$limit,$required]) {
             $prefix = $required && (!$record || array_key_exists($name,$data)) ? 'required' : 'sometimes|nullable';
-            if ($type === 'bool' || $name === 'sort_order') $prefix = 'sometimes|required';
+            if ($type === 'bool' || in_array($name,['sort_order','photo_position_x','photo_position_y'],true)) $prefix = 'sometimes|required';
             $rules[$name] = $prefix.'|'.match($type) {
                 'text','area' => 'string|max:'.$limit,
                 'url' => 'string|max:2048|url:http,https',
@@ -140,7 +140,7 @@ final class StudioContentService
                 if (!$target::query()->whereKey($value)->exists()) $this->fail($name,'Choose an existing category.');
             }
             if ($type === 'media' && !$this->files->available(MediaAsset::find($value), $limit === 'image' ? PrivateMediaFiles::IMAGE_MIMES : PrivateMediaFiles::ALLOWED_MIMES)) {
-                $this->fail($name,'Choose an existing media file of the correct type. Uploads will be available in V0.6.');
+                $this->fail($name,'Choose an existing media file of the correct type. Upload files in Media library first.');
             }
             if ($type === 'multi' && Technology::query()->whereKey($value)->count() !== count($value)) $this->fail($name,'Choose existing technologies only.');
         }

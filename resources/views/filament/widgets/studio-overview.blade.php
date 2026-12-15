@@ -18,9 +18,8 @@
                         <a class="studio-quick" href="{{ route('portfolio.projects.index') }}" target="_blank" rel="noopener noreferrer"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-folder" class="studio-icon" /></span><span><b>Project catalogue</b><small>Browse published work</small></span></a>
                         <a class="studio-quick" href="{{ \App\Filament\Resources\Project\ProjectResource::getUrl('create') }}"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-plus" class="studio-icon" /></span><span><b>Create project</b><small>Save a new draft</small></span></a>
                         <a class="studio-quick" href="{{ \App\Filament\Resources\Profile\ProfileResource::getUrl('edit', ['record'=>1]) }}"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-pencil-square" class="studio-icon" /></span><span><b>Edit profile</b><small>Update public profile text</small></span></a>
-                        @foreach (['Upload media'=>['heroicon-o-photo','Available in V0.6'],'Update CV'=>['heroicon-o-document-text','Available in V0.6']] as $label=>$info)
-                            <div class="studio-quick studio-pending" aria-disabled="true"><span class="studio-iconbox"><x-filament::icon :icon="$info[0]" class="studio-icon" /></span><span><b>{{ $label }}</b><small>{{ $info[1] }}</small></span></div>
-                        @endforeach
+                        <a class="studio-quick" href="{{ \App\Filament\Resources\Media\MediaResource::getUrl('create') }}"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-photo" class="studio-icon" /></span><span><b>Upload media</b><small>Add images or PDF files</small></span></a>
+                        <a class="studio-quick" href="{{ \App\Filament\Resources\Resume\ResumeResource::getUrl('index') }}"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-document-text" class="studio-icon" /></span><span><b>Update CV</b><small>Manage CV versions</small></span></a>
                     </div>
                 </section>
                 <section class="studio-card"><div class="studio-heading"><h3>Landing page preview</h3><a class="studio-textlink" href="{{ route('portfolio.home') }}" target="_blank" rel="noopener noreferrer">Open full site</a></div>
@@ -43,7 +42,7 @@
                 </section>
                 <section class="studio-card"><div class="studio-heading"><h3>Section visibility</h3><span class="studio-muted">Home</span></div>@forelse($sections as $section)<div class="studio-check"><span>{{ $section->heading ?: ucfirst($section->key) }}</span><span class="studio-pill {{ $section->key==='home'||$section->is_visible?'studio-good':'' }}">{{ $section->key==='home'||$section->is_visible?'Visible':'Hidden' }}</span></div>@empty<p class="studio-muted">No section settings available.</p>@endforelse</section>
                 <section id="studio-activity" class="studio-card studio-anchor"><div class="studio-heading"><h3>Recent activity</h3><span class="studio-muted">Latest 8</span></div>@forelse($activity as $event)<div class="studio-event"><span class="studio-iconbox"><x-filament::icon icon="heroicon-o-clock" class="studio-icon" /></span><div><b>{{ $event['action'] }}</b><small>{{ $event['subject'] }} · {{ $event['actor'] }}</small><small>{{ $event['time'] }}</small></div></div>@empty<p class="studio-muted">No administrator activity recorded yet.</p>@endforelse</section>
-                <section class="studio-card"><div class="studio-heading"><h3>Workspace</h3><span class="studio-pill">V0.4</span></div><p class="studio-muted">{{ $mediaCount }} media records. Content editing and upload tools will become available in later releases.</p></section>
+                <section class="studio-card"><div class="studio-heading"><h3>Workspace</h3><span class="studio-pill">V0.6</span></div><p class="studio-muted">{{ $mediaCount }} media records. Manage content, media and resume versions in your workspace.</p></section>
             </div>
         </div>
     </div>
