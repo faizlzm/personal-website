@@ -40,8 +40,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
+                \App\Filament\Widgets\StudioOverview::class,
             ])
             ->middleware([
                 DisableBladeIconComponents::class,
@@ -56,6 +55,26 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            ->brandLogo(fn () => view('filament.studio.logo'))
+
+            ->brandLogoHeight('2rem')
+            ->sidebarWidth('16rem')
+            ->sidebarCollapsibleOnDesktop()
+
+            ->navigationItems(
+                \App\Filament\Support\StudioNavigation::items()
+            )
+
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::HEAD_END,
+                fn () => view('filament.studio.styles'),
+            )
+
+            ->renderHook(
+                \Filament\View\PanelsRenderHook::TOPBAR_END,
+                fn () => view('filament.studio.website-link'),
+            )
+            ;
     }
 }

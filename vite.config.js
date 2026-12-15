@@ -11,6 +11,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/css/portfolio.css',
                 'resources/js/portfolio.js',
+                'resources/css/filament/studio.css',
             ],
             refresh: true,
             fonts: [

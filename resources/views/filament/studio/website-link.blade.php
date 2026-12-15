@@ -1,0 +1,1 @@
+<a class="studio-top-link" aria-label="Website preview" href="{{ route('portfolio.home') }}" target="_blank" rel="noopener noreferrer"><x-filament::icon icon="heroicon-o-arrow-top-right-on-square" class="studio-icon" /><span>Website preview</span></a>
