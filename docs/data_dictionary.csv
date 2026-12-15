@@ -1,0 +1,252 @@
+﻿table,field,type,constraint,description
+users,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+users,name,VARCHAR(150),NOT NULL,Display name
+users,email,VARCHAR(254),NOT NULL UNIQUE,Login
+users,password,VARCHAR(255),NOT NULL,Hash Laravel
+users,is_admin,BOOLEAN,NOT NULL DEFAULT false,Hak admin
+users,is_active,BOOLEAN,NOT NULL DEFAULT true,Status akun
+users,email_verified_at,DATETIME,NULL,Jika verifikasi email dipakai
+users,remember_token,VARCHAR(100),NULL,Laravel session auth
+users,created_at,DATETIME,NOT NULL,UTC
+users,updated_at,DATETIME,NOT NULL,UTC
+media_assets,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+media_assets,uuid,CHAR(36),NOT NULL UNIQUE,Public opaque identifier
+media_assets,uploaded_by,BIGINT UNSIGNED,FK users.id NULL,ON DELETE SET NULL
+media_assets,disk,VARCHAR(32),NOT NULL DEFAULT local,Disk private
+media_assets,path,VARCHAR(500),NOT NULL UNIQUE,Relative UUID path
+media_assets,original_name,VARCHAR(255),NOT NULL,Display only
+media_assets,mime_type,VARCHAR(100),NOT NULL,Validated MIME
+media_assets,size_bytes,BIGINT UNSIGNED,NOT NULL,Bytes
+media_assets,width,INT UNSIGNED,NULL,Image dimension
+media_assets,height,INT UNSIGNED,NULL,Image dimension
+media_assets,thumbnail_path,VARCHAR(500),NULL,Derived image
+media_assets,alt_text,VARCHAR(255),NULL,Default accessible label
+media_assets,created_at,DATETIME,NOT NULL,UTC
+media_assets,updated_at,DATETIME,NOT NULL,UTC
+resumes,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+resumes,version,VARCHAR(80),NOT NULL,Label version
+resumes,file_id,BIGINT UNSIGNED,FK media_assets.id NOT NULL,"PDF, RESTRICT"
+resumes,issued_on,DATE,NULL,CV updated date
+resumes,created_at,DATETIME,NOT NULL,UTC
+resumes,updated_at,DATETIME,NOT NULL,UTC
+site_settings,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+site_settings,site_name,VARCHAR(150),NOT NULL,Faiz Portfolio
+site_settings,logo_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+site_settings,favicon_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+site_settings,active_resume_id,BIGINT UNSIGNED,FK resumes.id NULL,RESTRICT
+site_settings,accent_color,CHAR(7),NOT NULL DEFAULT #C45120,Hex
+site_settings,background_color,CHAR(7),NOT NULL DEFAULT #FAF9F6,Hex
+site_settings,ink_color,CHAR(7),NOT NULL DEFAULT #142338,Hex
+site_settings,soft_color,CHAR(7),NOT NULL DEFAULT #F8D5BA,Hex
+site_settings,border_color,CHAR(7),NOT NULL DEFAULT #E8E3DC,Hex
+site_settings,hero_animation,BOOLEAN,NOT NULL DEFAULT true,Home only
+site_settings,marquee_seconds,SMALLINT UNSIGNED,NOT NULL DEFAULT 24,12–60
+site_settings,seo_title,VARCHAR(160),NULL,Default metadata
+site_settings,seo_description,VARCHAR(320),NULL,Default metadata
+site_settings,og_image_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+site_settings,footer_text,VARCHAR(255),NULL,Copyright/footer
+site_settings,created_at,DATETIME,NOT NULL,UTC
+site_settings,updated_at,DATETIME,NOT NULL,UTC
+profiles,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+profiles,full_name,VARCHAR(150),NOT NULL,Name
+profiles,professional_title,VARCHAR(150),NULL,Role
+profiles,hero_eyebrow,VARCHAR(180),NULL,Label
+profiles,hero_headline,VARCHAR(180),NOT NULL,Primary headline
+profiles,hero_editorial,VARCHAR(180),NULL,Accent headline
+profiles,hero_description,TEXT,NULL,Body
+profiles,profile_photo_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+profiles,photo_position_x,TINYINT UNSIGNED,NOT NULL DEFAULT 50,0–100 percent
+profiles,photo_position_y,TINYINT UNSIGNED,NOT NULL DEFAULT 50,0–100 percent
+profiles,primary_cta,VARCHAR(80),NULL,Project CTA label
+profiles,secondary_cta,VARCHAR(80),NULL,CV CTA label
+profiles,about_heading,VARCHAR(180),NULL,Heading
+profiles,biography,TEXT,NULL,Plain text or sanitized rich text
+profiles,contact_heading,VARCHAR(180),NULL,Heading
+profiles,contact_description,TEXT,NULL,Body
+profiles,contact_email,VARCHAR(254),NULL,Optional validated email
+profiles,created_at,DATETIME,NOT NULL,UTC
+profiles,updated_at,DATETIME,NOT NULL,UTC
+profile_stats,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+profile_stats,profile_id,BIGINT UNSIGNED,FK profiles.id NOT NULL,CASCADE
+profile_stats,label,VARCHAR(100),NOT NULL,Label
+profile_stats,value,VARCHAR(100),NOT NULL,Numeric or text
+profile_stats,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Order
+profile_stats,is_visible,BOOLEAN,NOT NULL DEFAULT true,Visible
+profile_stats,created_at,DATETIME,NOT NULL,UTC
+profile_stats,updated_at,DATETIME,NOT NULL,UTC
+social_links,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+social_links,profile_id,BIGINT UNSIGNED,FK profiles.id NOT NULL,CASCADE
+social_links,platform,VARCHAR(50),NOT NULL,github/linkedin/instagram etc
+social_links,url,VARCHAR(2048),NOT NULL,http/https
+social_links,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Order
+social_links,is_visible,BOOLEAN,NOT NULL DEFAULT true,Visible
+social_links,created_at,DATETIME,NOT NULL,UTC
+social_links,updated_at,DATETIME,NOT NULL,UTC
+sections,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+sections,key,VARCHAR(50),NOT NULL UNIQUE,Allowlisted key
+sections,heading,VARCHAR(180),NULL,Optional override; Home/About/Contact heading from profile
+sections,subtitle,TEXT,NULL,Optional
+sections,is_visible,BOOLEAN,NOT NULL DEFAULT true,Home always true
+sections,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Fixed baseline; no reorder UI in P0
+sections,created_at,DATETIME,NOT NULL,UTC
+sections,updated_at,DATETIME,NOT NULL,UTC
+project_categories,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+project_categories,name,VARCHAR(120),NOT NULL UNIQUE,Label
+project_categories,slug,VARCHAR(140),NOT NULL UNIQUE,Filter key
+project_categories,status,VARCHAR(12),NOT NULL DEFAULT draft,draft/published
+project_categories,published_at,DATETIME,NULL,UTC; sesuai status
+project_categories,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Ascending
+project_categories,deleted_at,DATETIME,NULL,Soft delete
+project_categories,created_at,DATETIME,NOT NULL,UTC
+project_categories,updated_at,DATETIME,NOT NULL,UTC
+technology_categories,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+technology_categories,name,VARCHAR(120),NOT NULL UNIQUE,Label
+technology_categories,slug,VARCHAR(140),NOT NULL UNIQUE,Filter key
+technology_categories,status,VARCHAR(12),NOT NULL DEFAULT draft,draft/published
+technology_categories,published_at,DATETIME,NULL,UTC; sesuai status
+technology_categories,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Ascending
+technology_categories,deleted_at,DATETIME,NULL,Soft delete
+technology_categories,created_at,DATETIME,NOT NULL,UTC
+technology_categories,updated_at,DATETIME,NOT NULL,UTC
+projects,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+projects,category_id,BIGINT UNSIGNED,FK project_categories.id NULL,RESTRICT; required publish
+projects,title,VARCHAR(180),NOT NULL,Project name
+projects,slug,VARCHAR(200),NOT NULL UNIQUE,Stable URL
+projects,short_description,TEXT,NULL,Required publish
+projects,project_year,SMALLINT UNSIGNED,NULL,Year
+projects,role,VARCHAR(150),NULL,Personal role
+projects,overview,LONGTEXT,NULL,Sanitized rich text
+projects,problem,LONGTEXT,NULL,Sanitized rich text
+projects,solution,LONGTEXT,NULL,Sanitized rich text
+projects,process,LONGTEXT,NULL,Sanitized rich text
+projects,responsibilities,LONGTEXT,NULL,Sanitized rich text
+projects,results,LONGTEXT,NULL,Sanitized rich text
+projects,cover_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+projects,repository_url,VARCHAR(2048),NULL,http/https
+projects,demo_url,VARCHAR(2048),NULL,http/https
+projects,documentation_url,VARCHAR(2048),NULL,http/https
+projects,is_featured,BOOLEAN,NOT NULL DEFAULT false,Home
+projects,seo_title,VARCHAR(160),NULL,Per project
+projects,meta_description,VARCHAR(320),NULL,Per project
+projects,status,VARCHAR(12),NOT NULL DEFAULT draft,draft/published
+projects,published_at,DATETIME,NULL,UTC; sesuai status
+projects,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Ascending
+projects,deleted_at,DATETIME,NULL,Soft delete
+projects,created_at,DATETIME,NOT NULL,UTC
+projects,updated_at,DATETIME,NOT NULL,UTC
+technologies,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+technologies,category_id,BIGINT UNSIGNED,FK technology_categories.id NULL,RESTRICT; required publish
+technologies,name,VARCHAR(120),NOT NULL UNIQUE,Technology
+technologies,icon_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+technologies,website_url,VARCHAR(2048),NULL,http/https
+technologies,status,VARCHAR(12),NOT NULL DEFAULT draft,draft/published
+technologies,published_at,DATETIME,NULL,UTC; sesuai status
+technologies,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Ascending
+technologies,deleted_at,DATETIME,NULL,Soft delete
+technologies,created_at,DATETIME,NOT NULL,UTC
+technologies,updated_at,DATETIME,NOT NULL,UTC
+project_technology,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+project_technology,project_id,BIGINT UNSIGNED,FK projects.id NOT NULL,CASCADE
+project_technology,technology_id,BIGINT UNSIGNED,FK technologies.id NOT NULL,RESTRICT
+project_technology,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,"Order; UNIQUE(project_id, technology_id)"
+project_technology,created_at,DATETIME,NOT NULL,UTC
+project_technology,updated_at,DATETIME,NOT NULL,UTC
+project_media,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+project_media,project_id,BIGINT UNSIGNED,FK projects.id NOT NULL,CASCADE
+project_media,media_id,BIGINT UNSIGNED,FK media_assets.id NOT NULL,RESTRICT
+project_media,label,VARCHAR(150),NULL,Display name
+project_media,caption,VARCHAR(500),NULL,Evidence context
+project_media,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,"Order; UNIQUE(project_id, media_id)"
+project_media,created_at,DATETIME,NOT NULL,UTC
+project_media,updated_at,DATETIME,NOT NULL,UTC
+achievement_media,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+achievement_media,achievement_id,BIGINT UNSIGNED,FK achievements.id NOT NULL,CASCADE
+achievement_media,media_id,BIGINT UNSIGNED,FK media_assets.id NOT NULL,RESTRICT
+achievement_media,label,VARCHAR(150),NULL,Display name
+achievement_media,caption,VARCHAR(500),NULL,Evidence context
+achievement_media,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,"Order; UNIQUE(achievement_id, media_id)"
+achievement_media,created_at,DATETIME,NOT NULL,UTC
+achievement_media,updated_at,DATETIME,NOT NULL,UTC
+affiliations,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+affiliations,name,VARCHAR(180),NOT NULL,Organization
+affiliations,logo_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+affiliations,website_url,VARCHAR(2048),NULL,http/https
+affiliations,status,VARCHAR(12),NOT NULL DEFAULT draft,draft/published
+affiliations,published_at,DATETIME,NULL,UTC; sesuai status
+affiliations,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Ascending
+affiliations,deleted_at,DATETIME,NULL,Soft delete
+affiliations,created_at,DATETIME,NOT NULL,UTC
+affiliations,updated_at,DATETIME,NOT NULL,UTC
+experiences,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+experiences,position,VARCHAR(180),NOT NULL,Role
+experiences,organization,VARCHAR(180),NULL,Required publish
+experiences,employment_type,VARCHAR(80),NULL,Optional
+experiences,start_on,DATE,NULL,Normalized first day for month/year precision
+experiences,end_on,DATE,NULL,Normalized first day for month/year precision
+experiences,start_precision,VARCHAR(8),NULL,year/month/day
+experiences,end_precision,VARCHAR(8),NULL,year/month/day
+experiences,is_current,BOOLEAN,NOT NULL DEFAULT false,End null if current
+experiences,period_label,VARCHAR(120),NULL,Display override
+experiences,description,TEXT,NULL,Contributions
+experiences,logo_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+experiences,status,VARCHAR(12),NOT NULL DEFAULT draft,draft/published
+experiences,published_at,DATETIME,NULL,UTC; sesuai status
+experiences,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Ascending
+experiences,deleted_at,DATETIME,NULL,Soft delete
+experiences,created_at,DATETIME,NOT NULL,UTC
+experiences,updated_at,DATETIME,NOT NULL,UTC
+educations,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+educations,institution,VARCHAR(180),NOT NULL,Institution
+educations,degree,VARCHAR(180),NULL,Required publish
+educations,start_on,DATE,NULL,Date with precision
+educations,end_on,DATE,NULL,Date with precision
+educations,start_precision,VARCHAR(8),NULL,year/month/day
+educations,end_precision,VARCHAR(8),NULL,year/month/day
+educations,is_current,BOOLEAN,NOT NULL DEFAULT false,End null if current
+educations,period_label,VARCHAR(120),NULL,Display override
+educations,gpa,"DECIMAL(5,2)",NULL,0 <= gpa <= scale
+educations,gpa_scale,"DECIMAL(5,2)",NULL,Positive if GPA set
+educations,logo_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+educations,status,VARCHAR(12),NOT NULL DEFAULT draft,draft/published
+educations,published_at,DATETIME,NULL,UTC; sesuai status
+educations,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Ascending
+educations,deleted_at,DATETIME,NULL,Soft delete
+educations,created_at,DATETIME,NOT NULL,UTC
+educations,updated_at,DATETIME,NOT NULL,UTC
+achievements,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+achievements,title,VARCHAR(180),NOT NULL,Award name
+achievements,award,VARCHAR(120),NULL,Rank or recognition
+achievements,organizer,VARCHAR(180),NULL,Organizer
+achievements,awarded_on,DATE,NULL,Do not invent date
+achievements,description,TEXT,NULL,Description
+achievements,cover_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+achievements,status,VARCHAR(12),NOT NULL DEFAULT draft,draft/published
+achievements,published_at,DATETIME,NULL,UTC; sesuai status
+achievements,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Ascending
+achievements,deleted_at,DATETIME,NULL,Soft delete
+achievements,created_at,DATETIME,NOT NULL,UTC
+achievements,updated_at,DATETIME,NOT NULL,UTC
+certifications,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+certifications,title,VARCHAR(180),NOT NULL,Credential
+certifications,issuer,VARCHAR(180),NULL,Required publish
+certifications,issued_on,DATE,NULL,Required publish
+certifications,expires_on,DATE,NULL,Optional
+certifications,credential_id,VARCHAR(180),NULL,Optional
+certifications,show_credential_id,BOOLEAN,NOT NULL DEFAULT false,Explicit public consent
+certifications,verification_url,VARCHAR(2048),NULL,http/https
+certifications,thumbnail_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT
+certifications,document_id,BIGINT UNSIGNED,FK media_assets.id NULL,RESTRICT; required publish
+certifications,status,VARCHAR(12),NOT NULL DEFAULT draft,draft/published
+certifications,published_at,DATETIME,NULL,UTC; sesuai status
+certifications,sort_order,INT UNSIGNED,NOT NULL DEFAULT 0,Ascending
+certifications,deleted_at,DATETIME,NULL,Soft delete
+certifications,created_at,DATETIME,NOT NULL,UTC
+certifications,updated_at,DATETIME,NOT NULL,UTC
+activity_logs,id,BIGINT UNSIGNED,"PK, AUTO_INCREMENT",Identifier
+activity_logs,user_id,BIGINT UNSIGNED,FK users.id NULL,SET NULL
+activity_logs,action,VARCHAR(50),NOT NULL,create/update/publish/unpublish/delete etc
+activity_logs,subject_type,VARCHAR(100),NOT NULL,Allowlisted entity alias
+activity_logs,subject_id,BIGINT UNSIGNED,NULL,"Historical ID, no FK"
+activity_logs,summary,VARCHAR(500),NULL,Redacted human-readable summary
+activity_logs,created_at,DATETIME,NOT NULL,UTC
+activity_logs,updated_at,DATETIME,NOT NULL,UTC
