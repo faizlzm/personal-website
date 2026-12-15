@@ -1,1 +1,1 @@
-<p class="eyebrow">{{ $label }}</p><h2>{{ $sections->get($key)?->heading ?: $heading }}</h2>@if($subtitle = $sections->get($key)?->subtitle ?? ($subtitleDefault ?? null))<p class="muted">{{ $subtitle }}</p>@endif
+<p class="eyebrow">{{ isset($sectionNumbers[$key]) ? preg_replace('/^\d+/', str_pad((string)$sectionNumbers[$key],2,'0',STR_PAD_LEFT),$label) : $label }}</p><h2>{{ $sections->get($key)?->heading ?: $heading }}</h2>@if($subtitle = $sections->get($key)?->subtitle ?? ($subtitleDefault ?? null))<p class="muted">{{ $subtitle }}</p>@endif

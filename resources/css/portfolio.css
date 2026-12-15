@@ -48,8 +48,8 @@
 .hero .portrait.is-ready{animation:none;transition:transform .28s ease-out;}
 #about,#skills,#education,#certifications{background:transparent;}
 #achievements .evidence-cover{background:#f1e5da;}
-.contact{background:linear-gradient(125deg,#f8d5ba,#f8eee4 65%,#e5eaf0);}
-.affiliate-label{background:#b64b1c;}
+.contact{background:linear-gradient(125deg,var(--soft),#f8eee4 65%,#e5eaf0);}
+.affiliate-label{background:color-mix(in srgb,var(--blue) 93%,black);overflow-wrap:anywhere;}
 @media(max-width:800px){.hero{min-height:auto}.hero-atmosphere{inset:0 -4px;}.hero-atmosphere span{filter:blur(40px)}.hero .portrait{aspect-ratio:1.02;max-height:520px;}.hero .nameplate{left:17px;right:17px;bottom:17px;padding:13px 16px;}}
 @media(max-width:480px){.hero .portrait{aspect-ratio:0.98;}.hero .nameplate small{font-size:12px}.hero .nameplate strong{font-size:15px}.hero .portrait{padding:7px}.hero .portrait-art{border-radius:12px}}
 @media(prefers-reduced-motion:reduce){.hero-atmosphere span,.hero .eyebrow,.hero h1,.hero .intro,.hero .actions,.hero .portrait{animation:none!important;transform:none!important;will-change:auto}.hero .btn:hover,.hero .btn:hover .icon{transform:none!important}}
@@ -61,3 +61,5 @@ body{overflow-x:clip}.brand img{max-width:150px;max-height:45px;object-fit:conta
 @media(min-width:801px) and (min-height:620px){.rail{overflow:visible}.rail a:after{display:block}}
 @media(max-width:800px){.affiliate-track{animation-duration:var(--marquee,24s)}}
 .education-record+.education-record{margin-top:14px}.page-heading h1{font-size:clamp(36px,5vw,64px);line-height:1.1;letter-spacing:-.045em;margin:16px 0}.hero .portrait-art .placeholder-art .icon{width:75px;height:75px}.hero .portrait-art .placeholder-art{padding-bottom:80px}
+
+.brand{max-width:min(70%,360px);overflow-wrap:anywhere}.rail a:after{max-width:220px;white-space:normal;overflow-wrap:anywhere}.affiliate-label small{font-size:13px;line-height:1.45}

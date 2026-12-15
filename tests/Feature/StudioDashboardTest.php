@@ -115,7 +115,7 @@ final class StudioDashboardTest extends TestCase
         $this->actingAs($this->admin)->get('/admin')->assertOk()
             ->assertSee('Welcome back, Faiz Test.')->assertSee('Publication overview')->assertSee('of 25 records published')
             ->assertSee('Content checklist')->assertSee('Landing page preview')->assertSee('Built with logic.')
-            ->assertSee(\App\Filament\Resources\Project\ProjectResource::getUrl('create', panel: 'admin'),false)->assertSee(\App\Filament\Resources\Profile\ProfileResource::getUrl('edit', ['record'=>1], panel: 'admin'),false)->assertSee(\App\Filament\Resources\Media\MediaResource::getUrl('create', panel: 'admin'),false)->assertSee(\App\Filament\Resources\Resume\ResumeResource::getUrl('index', panel: 'admin'),false)->assertSee('V0.6')->assertSee('Section visibility')
+            ->assertSee(\App\Filament\Resources\Project\ProjectResource::getUrl('create', panel: 'admin'),false)->assertSee(\App\Filament\Resources\Profile\ProfileResource::getUrl('edit', ['record'=>1], panel: 'admin'),false)->assertSee(\App\Filament\Resources\Media\MediaResource::getUrl('create', panel: 'admin'),false)->assertSee(\App\Filament\Resources\Resume\ResumeResource::getUrl('index', panel: 'admin'),false)->assertSee('V0.7')->assertSee(\App\Filament\Resources\SiteSetting\SiteSettingResource::getUrl('edit', ['record'=>1], panel: 'admin'),false)->assertSee(\App\Filament\Resources\Section\SectionResource::getUrl('index', panel: 'admin'),false)->assertSee('Section visibility')
             ->assertSee(route('portfolio.home'),false)->assertSee(route('portfolio.projects.index'),false)
             ->assertSee('studio-brand',false)->assertDontSee('FilamentInfoWidget');
     }

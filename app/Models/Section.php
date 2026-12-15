@@ -16,11 +16,14 @@ class Section extends Model
         'subtitle',
         'is_visible',
         'sort_order',
+        'nav_label',
+        'nav_visible',
     ];
     protected function casts(): array
     {
         return [
             'is_visible' => 'boolean',
+            'nav_visible' => 'boolean',
         ];
     }
 

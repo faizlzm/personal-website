@@ -15,6 +15,7 @@ class SiteSetting extends Model
 
     protected $fillable = [
         'site_name',
+        'brand_text',
         'logo_id',
         'favicon_id',
         'active_resume_id',

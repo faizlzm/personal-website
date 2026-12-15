@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ $pageTitle ?? $settings?->seo_title ?? $profile?->full_name ?? 'Faiz Portfolio' }}</title>
-<meta name="description" content="{{ $pageDescription ?? $settings?->seo_description ?? $profile?->hero_description ?? '' }}">
-<meta property="og:title" content="{{ $pageTitle ?? $settings?->seo_title ?? $profile?->full_name ?? 'Faiz Portfolio' }}">
-<meta property="og:description" content="{{ $pageDescription ?? $settings?->seo_description ?? $profile?->hero_description ?? '' }}">
-<meta property="og:type" content="website"><meta property="og:url" content="{{ $canonical ?? route('portfolio.home') }}"><link rel="canonical" href="{{ $canonical ?? route('portfolio.home') }}">
+<title>{{ $pageTitle ?? ($settings?->seo_title ?: ($profile?->full_name ?? $settings?->site_name ?? 'Faiz Portfolio')) }}</title>
+<meta name="description" content="{{ $pageDescription ?? ($settings?->seo_description ?: ($profile?->hero_description ?? '')) }}">
+<meta property="og:title" content="{{ $pageTitle ?? ($settings?->seo_title ?: ($profile?->full_name ?? $settings?->site_name ?? 'Faiz Portfolio')) }}">
+<meta property="og:description" content="{{ $pageDescription ?? ($settings?->seo_description ?: ($profile?->hero_description ?? '')) }}">
+<meta property="og:site_name" content="{{ $settings?->site_name ?? 'Faiz Portfolio' }}"><meta property="og:type" content="website"><meta property="og:url" content="{{ $canonical ?? route('portfolio.home') }}"><link rel="canonical" href="{{ $canonical ?? route('portfolio.home') }}">
 @if($og = $query->media($settings?->ogImage,true))<meta property="og:image" content="{{ $og }}">@endif
 @if($favicon = $query->media($settings?->favicon,true))<link rel="icon" href="{{ $favicon }}">@endif
 @vite(['resources/css/portfolio.css','resources/js/portfolio.js'])
@@ -20,7 +20,11 @@
 @endforeach
 </nav>
 <div class="wrap">
-<header class="header"><a class="brand" href="{{ route('portfolio.home') }}" aria-label="{{ $settings?->site_name ?? 'Faiz Portfolio' }}">@if($logo=$query->media($settings?->logo,true))<img src="{{ $logo }}" alt="{{ $settings?->site_name ?? 'Faiz Portfolio' }}">@else faiz<span>.</span>@endif</a>
+<header class="header"><a class="brand" href="{{ route('portfolio.home') }}" aria-label="{{ $settings?->site_name ?? 'Faiz Portfolio' }}">@if($logo=$query->media($settings?->logo,true))<img src="{{ $logo }}" alt="{{ $settings?->site_name ?? 'Faiz Portfolio' }}">@else
+@php
+    $brand = $settings?->brand_text ?: 'faiz.';
+@endphp
+@if(str_ends_with($brand,'.')){{ substr($brand,0,-1) }}<span>.</span>@else{{ $brand }}@endif @endif</a>
 @if($visible('contact'))<a class="btn" href="{{ route('portfolio.home') }}#contact">Let's talk <svg class="icon" aria-hidden="true"><use href="#up-right"/></svg></a>@endif</header>
 <main id="main-content">@yield('content')</main>
 <footer><span>{{ $settings?->footer_text ?: '© '.date('Y').' '.($profile?->full_name ?? 'Faiz Portfolio') }}</span><a href="{{ route('portfolio.home') }}#home">Back to top</a></footer></div>

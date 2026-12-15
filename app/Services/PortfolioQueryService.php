@@ -17,13 +17,22 @@ final class PortfolioQueryService
         $settings = SiteSetting::with(['logo','favicon','ogImage'])->find(1);
         $sections = Section::orderBy('sort_order')->orderBy('id')->get()->keyBy('key');
         $visible = fn(string $key): bool => $key === 'home' || (bool) $sections->get($key)?->is_visible;
-        $nav = ['home'=>['Home','home-icon'],'about'=>['About','user'],'experience'=>['Experience','work'],'projects'=>['Projects','grid'],'skills'=>['Technologies','layers'],'education'=>['Education','education-icon'],'achievements'=>['Achievements','award'],'certifications'=>['Certifications','certificate'],'contact'=>['Contact','mail']];
-        $nav = array_filter($nav, fn($key)=>$visible($key), ARRAY_FILTER_USE_KEY);
+        // The allowlist prevents arbitrary view names and fixes Home first, regardless of persisted order.
+        $sectionOrder = ['home', ...$sections->keys()->filter(fn ($key) => $key !== 'home' && isset(StudioSettingsService::DEFAULT_NAV[$key]) && $visible($key))->values()->all()];
+        $nav = [];
+        foreach ($sectionOrder as $key) {
+            $section = $sections->get($key);
+            if ($key !== 'home' && !($section?->nav_visible ?? ($key !== 'affiliations'))) continue;
+            [$label,$icon] = StudioSettingsService::DEFAULT_NAV[$key];
+            $nav[$key] = [$section?->nav_label ?: $label, $icon];
+        }
+        $sectionNumbers = [];
+        foreach ($sectionOrder as $key) if (!in_array($key,['home','affiliations'],true)) $sectionNumbers[$key] = count($sectionNumbers)+1;
         $colors = [];
         foreach (['blue'=>['accent_color','#C45120'],'bg'=>['background_color','#FAF9F6'],'ink'=>['ink_color','#142338'],'soft'=>['soft_color','#F8D5BA'],'line'=>['border_color','#E8E3DC']] as $key=>[$field,$default]) {
             $value = $settings?->{$field}; $colors[$key] = is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/D',$value) ? $value : $default;
         }
-        return compact('profile','settings','sections','visible','nav','colors') + ['query'=>$this,'hasResume'=>$this->resumes->activeFile() !== null];
+        return compact('profile','settings','sections','visible','nav','colors','sectionOrder','sectionNumbers') + ['query'=>$this,'hasResume'=>$this->resumes->activeFile() !== null];
     }
 
     public function home(): array

@@ -31,7 +31,7 @@ class PortfolioBaselineSeeder extends Seeder
                 ProfileStat::firstOrCreate(['profile_id'=>1,'label'=>$label], ['value'=>$value,'sort_order'=>$i]);
             }
             foreach (['home','about','affiliations','experience','projects','skills','education','achievements','certifications','contact'] as $i => $key) {
-                Section::firstOrCreate(['key' => $key], ['sort_order' => $i]);
+                Section::firstOrCreate(['key' => $key], ['sort_order' => $i, 'nav_visible' => $key !== 'affiliations']);
             }
             foreach (['Web Development', 'Mobile Development', 'Data Analytics'] as $name) {
                 ProjectCategory::withTrashed()->firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
