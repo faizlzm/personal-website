@@ -63,3 +63,29 @@ body{overflow-x:clip}.brand img{max-width:150px;max-height:45px;object-fit:conta
 .education-record+.education-record{margin-top:14px}.page-heading h1{font-size:clamp(36px,5vw,64px);line-height:1.1;letter-spacing:-.045em;margin:16px 0}.hero .portrait-art .placeholder-art .icon{width:75px;height:75px}.hero .portrait-art .placeholder-art{padding-bottom:80px}
 
 .brand{max-width:min(70%,360px);overflow-wrap:anywhere}.rail a:after{max-width:220px;white-space:normal;overflow-wrap:anywhere}.affiliate-label small{font-size:13px;line-height:1.45}
+
+
+/* V0.8: accessible motion, touch navigation and resilient layout. */
+.hero-atmosphere span{animation-duration:4.5s;animation-iteration-count:1;animation-fill-mode:both;animation-delay:0s;will-change:auto}
+.hero-atmosphere span:nth-child(2),.hero-atmosphere span:nth-child(3){animation-delay:0s}
+.affiliate-content{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:8px 0}
+.affiliate-toggle{align-self:flex-end;margin:0 12px 4px;padding:6px 10px;min-height:36px;font-size:12px}
+.affiliate-window{overflow-x:auto;mask-image:none;scrollbar-width:thin}
+.affiliate-track{animation:none;will-change:auto;transform:none}
+.affiliate-group[aria-hidden="true"]{display:none}
+.affiliate-content.motion-enabled:not(.motion-paused) .affiliate-window{overflow:hidden;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
+.affiliate-content.motion-enabled:not(.motion-paused) .affiliate-track{animation:affiliate-roll var(--marquee,24s) linear infinite;will-change:transform}
+.affiliate-content.motion-enabled:not(.motion-paused) .affiliate-group[aria-hidden="true"]{display:flex}
+.affiliate-content.motion-enabled:not(.motion-paused) .affiliate-window:hover .affiliate-track,.affiliate-content.motion-enabled:not(.motion-paused) .affiliate-window:focus-within .affiliate-track{animation-play-state:paused}
+.affiliate-item{opacity:1;filter:none}
+main:focus{outline:none}
+.skip-link{position:fixed;z-index:1000;color:#142338;background:white;box-shadow:0 2px 8px #14233833}
+.rail a:focus-visible{outline-offset:-3px}
+summary:focus-visible,.affiliate-window:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.cards,.skills,.stats,.split{min-width:0;overflow-wrap:anywhere}
+.cards>*,.skills>*,.stats>*,.split>*{min-width:0}
+img{max-width:100%}
+.header{gap:12px}.header .btn{flex-shrink:0}
+@media(max-width:800px){.rail{bottom:max(12px,env(safe-area-inset-bottom));scrollbar-width:thin}.rail a{width:44px;height:44px}html{scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom))}footer{padding-bottom:calc(100px + env(safe-area-inset-bottom))}.page-heading{padding-top:36px}.evidence-dialog{max-height:calc(100dvh - 32px);overflow:auto}}
+@media(max-width:480px){.hero h1 em{font-size:clamp(34px,10vw,54px)}.skills{grid-template-columns:minmax(0,1fr)}.header .btn{padding:10px 12px}.contact{padding:22px}}
+@media(prefers-reduced-motion:reduce){.affiliate-content .affiliate-toggle{display:none}.affiliate-content.motion-enabled:not(.motion-paused) .affiliate-window{overflow-x:auto;mask-image:none}.affiliate-content.motion-enabled:not(.motion-paused) .affiliate-track{animation:none;transform:none;will-change:auto}.affiliate-content.motion-enabled:not(.motion-paused) .affiliate-group[aria-hidden="true"]{display:none}}

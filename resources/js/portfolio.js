@@ -39,3 +39,21 @@ if(dialog && typeof dialog.showModal==='function') {
 }
 const hero=document.querySelector('#home:not(.no-motion)');const portrait=hero?.querySelector('.portrait');
 if(hero&&portrait){const motion=matchMedia('(prefers-reduced-motion: reduce)'), pointer=matchMedia('(hover: hover) and (pointer: fine)');portrait.addEventListener('animationend',()=>portrait.classList.add('is-ready'),{once:true});hero.addEventListener('pointermove',event=>{if(motion.matches||!pointer.matches||!portrait.classList.contains('is-ready'))return;const b=hero.getBoundingClientRect();portrait.style.transform=`translate3d(${((event.clientX-b.left)/b.width-.5)*10}px,${((event.clientY-b.top)/b.height-.5)*8}px,0)`;});hero.addEventListener('pointerleave',()=>portrait.style.transform='');motion.addEventListener('change',()=>portrait.style.transform='');}
+
+
+// Without JS or with reduced motion, the affiliation list stays manually scrollable.
+for (const button of document.querySelectorAll('[data-affiliate-toggle]')) {
+    const content = button.closest('.affiliate-content');
+    if (!content) continue;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = false;
+    const apply = () => {
+        content.classList.toggle('motion-enabled', !motion.matches);
+        content.classList.toggle('motion-paused', paused);
+        button.hidden = motion.matches;
+        button.textContent = paused ? 'Resume motion' : 'Pause motion';
+    };
+    button.addEventListener('click', () => { paused = !paused; apply(); });
+    motion.addEventListener('change', apply);
+    apply();
+}

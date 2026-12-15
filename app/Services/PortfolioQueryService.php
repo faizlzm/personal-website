@@ -49,9 +49,14 @@ final class PortfolioQueryService
         ];
     }
 
+    public function publishedProjects(): Builder
+    {
+        return Project::published()->whereHas('category', fn($q) => $q->published());
+    }
+
     public function projects(): Builder
     {
-        return $this->ordered(Project::published()->whereHas('category',fn($q)=>$q->published())->with(['category','cover','gallery'=>fn($q)=>$q->orderBy('sort_order')->orderBy('id'),'gallery.media','technologies'=>fn($q)=>$q->published()->whereHas('category',fn($c)=>$c->published())]));
+        return $this->ordered($this->publishedProjects()->with(['category','cover','gallery'=>fn($q)=>$q->orderBy('sort_order')->orderBy('id'),'gallery.media','technologies'=>fn($q)=>$q->published()->whereHas('category',fn($c)=>$c->published())]));
     }
 
     public function categories()

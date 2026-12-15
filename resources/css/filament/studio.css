@@ -65,3 +65,9 @@ a.studio-quick:hover {border-color:var(--studio-accent);background:#fffaf6}
 @media(max-width:1200px){.studio-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-columns{grid-template-columns:minmax(0,1fr)}.studio-preview{min-height:245px}}
 @media(max-width:600px){.studio-card{padding:15px}.studio-stats{gap:10px}.studio-stat-head{font-size:12px}.studio-stat strong{font-size:28px}.studio-iconbox{width:30px;height:30px}.studio-quickgrid,.studio-preview{grid-template-columns:minmax(0,1fr)}.studio-preview{padding:15px}.studio-portrait{min-height:195px}.studio-welcome{align-items:stretch}.studio-top-link{padding:8px}.studio-top-link span{display:none}.studio-brand-label{font-size:9px;letter-spacing:1px}.studio-columns,.studio-stack{gap:12px}}
 @media(max-width:360px){.studio-stats{grid-template-columns:minmax(0,1fr)}.studio-brand-label{display:none}}
+
+
+/* V0.8: keep native Filament behavior; improve custom dashboard focus and wrapping. */
+.studio-quick:focus-visible,.studio-button:focus-visible,.studio-top-link:focus-visible,.studio-textlink:focus-visible{outline:3px solid #a84118;outline-offset:3px}
+.studio-check{flex-wrap:wrap}.studio-button{white-space:normal;text-align:center}.studio-tablewrap{scrollbar-width:thin}
+@media(max-width:600px){.studio-welcome .studio-button{width:100%}.studio-check small{white-space:normal}.studio-top-link{min-width:40px;min-height:40px}}
