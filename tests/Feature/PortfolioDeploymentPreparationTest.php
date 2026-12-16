@@ -128,4 +128,22 @@ final class PortfolioDeploymentPreparationTest extends TestCase
         $this->assertStringContainsString('SKIP', $output);
         $this->assertStringNotContainsString('Unable to inspect the configured database', $output);
     }
+    public function test_php_entrypoints_have_no_leading_output(): void
+    {
+        foreach ([
+            'bootstrap/app.php',
+            'public/index.php',
+            'deploy/hostinger/index.php',
+        ] as $file) {
+            $contents = file_get_contents(base_path($file));
+
+            $this->assertNotFalse($contents);
+
+            $this->assertStringStartsWith(
+                '<?php',
+                $contents,
+                $file . ' must start directly with the PHP opening tag.'
+            );
+        }
+    }
 }
