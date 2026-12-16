@@ -10,6 +10,12 @@ use Throwable;
 
 final class PortfolioDeploymentChecks
 {
+    private const EXISTING_HOSTINGER_APPS = [
+        'beautycontest',
+        'pu',
+        'pupr',
+        'surat-teguran-djps-pu',
+    ];
     /** @return list<array{status:string,check:string,detail:string}> */
     public function run(bool $strict, bool $database = false): array
     {
@@ -38,7 +44,20 @@ final class PortfolioDeploymentChecks
         $private = storage_path('app/private');
         $add('Public/private separation', is_dir($public) && !self::within(base_path(), $public) && !self::within(storage_path(), $public) && !self::within($private, $public), 'The application root and private media must not be inside the public directory.');
         $add('Public entrypoint', is_file(public_path('index.php')), 'Public index.php must exist.');
-        $add('No sensitive public paths', self::safePublic($public), 'No .env, source, vendor, logs, dumps, or symlinks in the public tree.');
+        $configuredPublicPath = config('app.public_path');
+
+        $sharedWebroot = is_string($configuredPublicPath)
+            && $configuredPublicPath !== ''
+            && self::samePath($public, $configuredPublicPath)
+            && ! self::samePath($public, base_path('public'));
+
+        $add(
+            'No sensitive public paths',
+            self::safePublic($public, $sharedWebroot),
+            $sharedWebroot
+                ? 'Portfolio public tree checked; known existing applications excluded.'
+                : 'No .env, source, vendor, logs, dumps, or symlinks in the public tree.'
+        );
         foreach (['app/private','framework/cache/data','framework/sessions','framework/views','logs'] as $dir) {
             $add('Writable storage/'.$dir, is_dir(storage_path($dir)) && is_writable(storage_path($dir)), 'Check directory and CLI permissions.', $strict);
         }
@@ -68,7 +87,11 @@ final class PortfolioDeploymentChecks
         } else {
             $rows[] = ['status'=>'SKIP','check'=>'Database inspection','detail'=>'Use --database to opt into read-only database checks locally.'];
         }
-        $rows[] = ['status'=>'MANUAL','check'=>'Hosting release gates','detail'=>'Verify actual webroot, web PHP, TLS, MFA, backups/restore and browser smoke tests.'];
+        $rows[] = [
+            'status' => 'MANUAL',
+            'check' => 'Hosting release gates',
+            'detail' => 'Verify webroot, web PHP, TLS, admin access, backups/restore and browser smoke tests.',
+        ];
         return $rows;
     }
 
@@ -110,18 +133,108 @@ final class PortfolioDeploymentChecks
         return $child === $parent || str_starts_with($child, $parent.'/');
     }
 
-    public static function safePublic(string $root): bool
-    {
-        if (!is_dir($root)) return false;
+
+    public static function safePublic(
+        string $root,
+        bool $sharedWebroot = false
+    ): bool {
+        if (! is_dir($root) || is_link($root)) {
+            return false;
+        }
+
         try {
-            $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::SELF_FIRST);
+            $directory = new \RecursiveDirectoryIterator(
+                $root,
+                \FilesystemIterator::SKIP_DOTS
+            );
+
+            $filtered = new \RecursiveCallbackFilterIterator(
+                $directory,
+                static function ($file) use ($root, $sharedWebroot): bool {
+                    if (
+                        $sharedWebroot
+                        && $file->isDir()
+                        && ! $file->isLink()
+                        && self::samePath($file->getPath(), $root)
+                        && in_array(
+                            $file->getFilename(),
+                            self::EXISTING_HOSTINGER_APPS,
+                            true
+                        )
+                    ) {
+                        return false;
+                    }
+
+                    return true;
+                }
+            );
+
+            $iterator = new \RecursiveIteratorIterator(
+                $filtered,
+                \RecursiveIteratorIterator::SELF_FIRST
+            );
+
             foreach ($iterator as $file) {
                 $name = strtolower($file->getFilename());
-                if ($file->isLink() || preg_match('/^\.env(?:\.|$)|^\.git(?:$|\/)|\.(?:sql|sqlite|sqlite3|log|bak|phar)(?:\.gz)?$/i', $name)) return false;
-                if ($file->isDir() && in_array($name, ['vendor','node_modules','storage','database','bootstrap','config','tests'], true) && dirname($file->getPathname()) === rtrim($root, '/\\')) return false;
-                if ($file->isFile() && (in_array($name, ['artisan','composer.json','composer.lock','phpunit.xml'], true) || (!self::samePath($file->getPathname(), $root.'/index.php') && preg_match('/\.(?:php[0-9]*|phtml)$/i', $name)))) return false;
+
+                if (
+                    $file->isLink()
+                    || preg_match(
+                        '/^\.env(?:\.|$)|^\.git(?:$|\/)|\.(?:sql|sqlite|sqlite3|log|bak|phar)(?:\.gz)?$/i',
+                        $name
+                    )
+                ) {
+                    return false;
+                }
+
+                if (
+                    $file->isDir()
+                    && in_array($name, [
+                        'app',
+                        'vendor',
+                        'node_modules',
+                        'storage',
+                        'database',
+                        'bootstrap',
+                        'config',
+                        'resources',
+                        'routes',
+                        'tests',
+                        'deploy',
+                    ], true)
+                    && self::samePath($file->getPath(), $root)
+                ) {
+                    return false;
+                }
+
+                if (
+                    $file->isFile()
+                    && (
+                        in_array($name, [
+                            'artisan',
+                            'composer.json',
+                            'composer.lock',
+                            'phpunit.xml',
+                        ], true)
+                        || (
+                            ! self::samePath(
+                                $file->getPathname(),
+                                $root.'/index.php'
+                            )
+                            && preg_match(
+                                '/\.(?:php[0-9]*|phtml)$/i',
+                                $name
+                            )
+                        )
+                    )
+                ) {
+                    return false;
+                }
             }
-        } catch (Throwable) { return false; }
+        } catch (Throwable) {
+            return false;
+        }
+
         return true;
     }
 

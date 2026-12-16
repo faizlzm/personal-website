@@ -1,37 +1,201 @@
-# Hostinger deployment — staging first
+# Hostinger Deployment — Final Integration
 
-Do not execute this runbook on the current development database. Paths and PHP executable below are illustrative; confirm them through hPanel/SSH. Do not expose the admin panel until MFA and all release gates in docs/15 pass. Keep `main` at its prior baseline until approval.
+## 1. Scope
 
-## 1. Hosting and layout
-Confirm actual PHP 8.4 web/CLI, required extensions and disk/inode/memory/upload limits; check `php -v`, `php -m`, `composer2 --version` (use verified executable). Create isolated staging and production databases, users and protected directories. Set staging behind access control; robots is not access control. Confirm SSL. Preferred document root is `/actual/app/public` with application source outside it. If Hostinger cannot set that root, stop and plan a separately tested sibling-public_html layout with consistent Laravel public path for CLI and web; do not move project files to public_html. Do not deploy by simply cloning repository into public_html.
+Deploy the single-administrator Faiz Portfolio and Faiz Studio application to Hostinger.
 
-## 2. Assemble release
-Use the exact approved commit. On a clean local or CI checkout, `composer install` and `npm ci`, run `php artisan test`, `composer audit --locked`, `npm audit --audit-level=high`, `npm run build`. Build assets and preserve matching `public/build/` (including manifest), even if ignored by git. Transfer source and public build via approved private repository or SFTP/SSH; don't ship .env, node_modules, dev DB, private media, logs, .git or test fixtures. Production does not require Node. Install dependencies on host from lockfile:
+Production domain: https://faizlzm.com
+
+The initial release uses Laravel and Filament authentication with active administrator authorization. MFA is deferred to a future security enhancement by owner decision.
+
+Production approval still requires all applicable security, backup, and browser verification checks.
+
+## 2. Hosting layout
+
+Private application root:
+
+`$HOME/faiz-portfolio`
+
+Public document root:
+
+`$HOME/domains/faizlzm.com/public_html`
+
+Existing applications that must be preserved:
+
+- beautycontest/
+- pu/
+- pupr/
+- surat-teguran-djps-pu/
+
+The existing `$HOME/laravel-app` directory belongs to a separate application and must not be modified.
+
+Never copy the entire Laravel project into public_html.
+
+## 3. Release preparation
+
+Use an approved commit and verify:
+
+- All automated tests pass.
+- Composer and NPM dependency audits are reviewed.
+- Vite production build succeeds.
+- GitHub Actions CI passes.
+- Local deployment preflight passes.
+- The production environment and database remain separate from development.
+
+Build assets locally or through CI.
+
+Production does not require Node.js.
+
+Transfer release files through SSH or SFTP with checksum verification.
+
+Never transfer local environment credentials, development databases, private media fixtures, node_modules, logs or Git metadata to the public directory.
+
+## 4. Backup preparation
+
+Before updating the server:
+
+- Confirm the actual application and public directory paths.
+- Record the current release commit.
+- Back up the current application source and configuration.
+- Back up the production database and private media.
+- Back up existing root-level public_html files.
+- Record the current HTTP behavior of existing applications.
+- Store backups outside public_html.
+- Verify backup integrity and maintain a restore procedure.
+
+Do not delete, overwrite or synchronize existing application directories.
+
+## 5. Application update
+
+Install production dependencies using the existing lockfile.
 
 ```sh
 composer2 install --no-dev --prefer-dist --optimize-autoloader --no-interaction
 composer2 check-platform-reqs --no-dev
 ```
 
-Use actual host Composer/PHP commands. No composer update on production. Fill `.env` on server from `.env.production.example`, real HTTPS domain and distinct production DB credentials. Generate key once on a new empty environment only: `php artisan key:generate --force`; preserve existing keys across deploy/rollback. Ensure `storage/app/private`, `storage/framework/cache/data`, `storage/framework/sessions`, `storage/framework/views`, `storage/logs`, `bootstrap/cache` exist and are writable to PHP using least privilege. Never create a public media symlink. Verify `public/hot` and static `public/robots.txt` absent.
+Use the verified Composer executable available on the server.
 
-## 3. Database and application
-Review migrations and back up target database plus private media before any schema change. For a fresh empty database only, initialize schema and baseline drafts/settings; inspect seeder before executing; never seed an existing production DB blindly. On upgrades use only reviewed migrations. In restricted staging/maintenance:
+Preserve the existing production environment file and APP_KEY.
+
+Do not regenerate APP_KEY on an existing installation.
+
+Review migration status before applying any new migration.
+
+Do not repeat baseline seeding or administrator creation on an initialized production database.
+
+## 6. Public path configuration
+
+Configure APP_PUBLIC_PATH in the server environment file using the verified absolute path to:
+
+`$HOME/domains/faizlzm.com/public_html`
+
+The application uses the standard Laravel public directory when APP_PUBLIC_PATH is not configured.
+
+Clear configuration cache after changing the environment.
+
+Verify the effective public path through Artisan before publishing assets.
+
+## 7. Public files integration
+
+Deploy the Hostinger-specific entry point:
+
+`deploy/hostinger/index.php`
+
+Deploy the Hostinger-specific rewrite configuration:
+
+`deploy/hostinger/.htaccess`
+
+Copy the approved Vite build directory and required public assets to the actual document root.
+
+Publish or synchronize Filament assets after verifying the effective public path.
+
+Expected portfolio-owned public files and directories:
+
+- index.php
+- .htaccess
+- favicon.ico
+- build/
+- css/
+- js/
+- fonts/
+
+Preserve existing application directories and hosting validation paths.
+
+Move the obsolete default.php to a verified private backup location if it is still present and no longer needed.
+
+Never create a public symlink for private media.
+
+Verify that no sensitive files, application source, database dumps, logs or credentials are exposed.
+
+## 8. Application verification
+
+After public integration:
+
+- Verify PHP CLI and web PHP compatibility.
+- Verify the actual public path.
+- Verify Vite manifest and assets.
+- Verify Filament CSS, JavaScript and fonts.
+- Clear or rebuild application caches as needed.
+- Run strict deployment preflight.
 
 ```sh
-php artisan config:clear
-php artisan route:clear
-php artisan view:clear
-php artisan migrate:status
-# After verifying target and backup:
-php artisan migrate --force
-# FIRST install only, after review:
-php artisan db:seed --class=PortfolioBaselineSeeder --force
-# FIRST admin only, interactively, if none exists:
-php artisan portfolio:create-admin
+php artisan portfolio:preflight --production
 ```
 
-Implement and test MFA before exposing admin. Verify command availability with `php artisan list` and sync Filament assets (`php artisan filament:assets` if supported). Run `php artisan optimize` and, when available, `php artisan filament:optimize`. If cache build fails, clear relevant caches and resolve before release. Run `php artisan portfolio:preflight --production` after setup (strict command queries current DB read-only). A failing command blocks release. Production configuration should not be copied back to local development.
+Resolve all blocking failures before release.
 
-## 4. Smoke test and approval
-Check via browser and HTTP status: home and /projects 200; missing page 404; /robots.txt and /sitemap.xml use real domain in production; staging blocked from public access and indexing; `/up` if configured; admin guest redirect and authenticated login/MFA; media upload and private preview; draft remains hidden; publish/unpublish using staging-only fixture; active CV downloads and inactive returns 404; direct sensitive paths unavailable; correct responsive layout at 320/390/desktop; no asset errors or debug traces. Verify `/.env`, `/composer.json`, `/storage/logs/laravel.log`, `/.git/config` never return actual private content. Review actual hosting logs and resource usage. Test backup restore. Do not use real user data as a disposable fixture. After owner supplies and approves content, repeat smoke and approve release. Maintain a rollback artifact and release record. Only then consider merging develop to main and tagging the approved release.
+The shared-webroot preflight excludes the four known existing application directories. It does not certify the security of those applications.
+
+## 9. Browser smoke testing
+
+Verify the following:
+
+- Homepage and projects catalogue return successful responses.
+- Missing routes return the correct 404 response.
+- Robots and sitemap use the production domain.
+- HTTPS and secure session cookies work.
+- Administrator login and logout work.
+- Guest and unauthorized administrator access are denied.
+- Login rate limiting is effective.
+- Filament and Livewire requests work.
+- Media uploads and private previews work.
+- Draft content remains private.
+- Publication updates appear on the public website.
+- Active CV downloads work.
+- Sensitive files cannot be accessed through the public domain.
+- Public and admin layouts work on mobile and desktop.
+- No unexpected browser console errors or debug traces appear.
+
+Use controlled test fixtures. Do not use production content as disposable test data.
+
+## 10. Existing application verification
+
+Verify that the following applications continue to work:
+
+- /beautycontest/
+- /pu/
+- /pupr/
+- /surat-teguran-djps-pu/
+
+Check representative nested routes and assets, not only each application homepage.
+
+Compare results with the recorded pre-deployment baseline.
+
+If regression is detected, stop and restore the previous root configuration.
+
+## 11. Release approval
+
+Initial production release requires:
+
+- All automated checks passing.
+- Successful browser and authorization checks.
+- Verified backup and restore readiness.
+- Existing applications unaffected.
+- Owner-approved portfolio content.
+- Explicit acknowledgment that MFA is deferred.
+- Recorded release commit and rollback procedure.
+
+Keep main at its prior baseline until release approval.
+
+Merge and tag the approved release only after the final verification is complete.

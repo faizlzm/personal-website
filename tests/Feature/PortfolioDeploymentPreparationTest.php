@@ -65,6 +65,60 @@ final class PortfolioDeploymentPreparationTest extends TestCase
         } finally { File::deleteDirectory($root); }
     }
 
+    public function test_shared_webroot_excludes_only_known_existing_apps(): void
+    {
+        $root = sys_get_temp_dir().'/portfolio-shared-'.Str::uuid();
+
+        File::ensureDirectoryExists($root);
+
+        try {
+            File::put($root.'/index.php', 'fixture');
+
+            foreach ([
+                'beautycontest',
+                'pu',
+                'pupr',
+                'surat-teguran-djps-pu',
+            ] as $directory) {
+                File::ensureDirectoryExists($root.'/'.$directory);
+                File::put(
+                    $root.'/'.$directory.'/index.php',
+                    'existing application fixture'
+                );
+            }
+
+            $this->assertFalse(Checks::safePublic($root));
+            $this->assertTrue(Checks::safePublic($root, true));
+
+            File::put($root.'/.env', 'FAKE_SECRET=fixture');
+
+            $this->assertFalse(Checks::safePublic($root, true));
+
+            File::delete($root.'/.env');
+
+            File::put($root.'/other.php', 'fixture');
+
+            $this->assertFalse(Checks::safePublic($root, true));
+
+            File::delete($root.'/other.php');
+
+            File::ensureDirectoryExists($root.'/unknown-app');
+            File::put($root.'/unknown-app/index.php', 'fixture');
+
+            $this->assertFalse(Checks::safePublic($root, true));
+
+            File::deleteDirectory($root.'/unknown-app');
+
+            File::ensureDirectoryExists($root.'/build/pu');
+            File::put($root.'/build/pu/index.php', 'fixture');
+
+            $this->assertFalse(Checks::safePublic($root, true));
+        } finally {
+            File::deleteDirectory($root);
+        }
+    }
+
+
     public function test_local_preflight_does_not_connect_to_database_or_print_credentials(): void
     {
         config(['app.key'=>'test-secret-must-not-appear','database.default'=>'not-a-real-connection','app.url'=>'http://localhost:8000']);
