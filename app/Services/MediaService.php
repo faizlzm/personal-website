@@ -13,6 +13,9 @@ use Throwable;
 
 final class MediaService
 {
+    private const MAX_IMAGE_PIXELS = 25_000_000;
+    private const MAX_IMAGE_SIDE = 8000;
+    private const MEMORY_RESERVE = 48 * 1024 * 1024;
     public function __construct(private PrivateMediaFiles $files, private MediaVisibilityService $visibility, private PortfolioWriteLock $lock, private AuditService $audit, private PortfolioCacheService $cache) {}
 
     public function upload(User $actor, UploadedFile $file, ?string $alt = null): MediaAsset
@@ -43,7 +46,36 @@ final class MediaService
                 if ($file->getSize() > 5 * 1024 * 1024) $this->invalid('Images must be at most 5 MB.');
                 if (!extension_loaded('gd') || !function_exists('imagewebp')) $this->invalid('GD with WebP support is required.');
                 $info = @getimagesize($file->getRealPath());
-                if (!$info || ($info['mime'] ?? '') !== $mime || $info[0] * $info[1] > 12000000 || max($info[0], $info[1]) > 6000) $this->invalid('Invalid or oversized image dimensions.');
+
+                if (!$info || ($info['mime'] ?? '') !== $mime) {
+                    $this->invalid('Invalid image data or image format.');
+                }
+
+                $sourceWidth = (int) $info[0];
+                $sourceHeight = (int) $info[1];
+
+                if ($sourceWidth < 1 || $sourceHeight < 1) {
+                    $this->invalid('Image dimensions must be greater than zero.');
+                }
+
+                $pixels = $sourceWidth * $sourceHeight;
+
+                if (
+                    $pixels > self::MAX_IMAGE_PIXELS ||
+                    max($sourceWidth, $sourceHeight) > self::MAX_IMAGE_SIDE
+                ) {
+                    $this->invalid(sprintf(
+                        'Image dimensions are too large (%d x %d px). Maximum: 25 megapixels and 8000 px on the longest side.',
+                        $sourceWidth,
+                        $sourceHeight
+                    ));
+                }
+
+                $this->ensureImageMemoryAvailable(
+                    $sourceWidth,
+                    $sourceHeight,
+                    (int) $file->getSize()
+                );
                 $image = @imagecreatefromstring(file_get_contents($file->getRealPath()));
                 if (!$image) $this->invalid('Image could not be decoded.');
                 // Re-encode pixel data; never store uploaded executable content/metadata as image.
@@ -65,6 +97,42 @@ final class MediaService
             try { if (!MediaAsset::where('uuid',$uuid)->exists() && !$disk->deleteDirectory($dir)) Log::warning('Portfolio upload cleanup required.', ['uuid'=>$uuid]); }
             catch (Throwable) { Log::warning('Portfolio upload cleanup required.', ['uuid'=>$uuid]); }
             throw $e;
+        }
+    }
+
+    private function ensureImageMemoryAvailable(
+    int $width,
+    int $height,
+    int $fileSize
+    ): void {
+        $rawLimit = ini_get('memory_limit');
+
+        if ($rawLimit === false) {
+            $this->invalid('Unable to determine image processing memory limit.');
+        }
+
+        $memoryLimit = ini_parse_quantity($rawLimit);
+
+        // A hard pixel limit still applies when PHP memory is unlimited.
+        if ($memoryLimit === -1) {
+            return;
+        }
+
+        // Conservative estimate for decoding, resampling,
+        // encoding buffers and application overhead.
+        $estimatedRequired =
+            ($width * $height * 8)
+            + ($fileSize * 2)
+            + self::MEMORY_RESERVE;
+
+        $availableMemory =
+            $memoryLimit - memory_get_usage(true);
+
+        if ($estimatedRequired > $availableMemory) {
+            $this->invalid(
+                'This image requires more processing memory than is available. '
+                . 'Please upload an image with a lower resolution.'
+            );
         }
     }
 

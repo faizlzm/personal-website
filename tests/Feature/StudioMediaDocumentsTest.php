@@ -194,4 +194,140 @@ final class StudioMediaDocumentsTest extends TestCase
         $this->assertDatabaseHas('resumes',['version'=>'UI version','file_id'=>$asset->id]);
         $this->get('/cv/download')->assertNotFound();
     }
+
+    public function test_high_resolution_image_is_optimized(): void
+    {
+        $previousLimit = ini_set('memory_limit', '384M');
+
+        $this->assertNotFalse($previousLimit);
+
+        try {
+            $file = UploadedFile::fake()->image(
+                'high-resolution.jpg',
+                4000,
+                3300
+            );
+
+            $asset = $this->media->upload(
+                $this->admin,
+                $file,
+                'High resolution test image'
+            );
+
+            $this->assertSame('image/webp', $asset->mime_type);
+            $this->assertEquals(1920, $asset->width);
+            $this->assertEquals(1584, $asset->height);
+
+            $disk = Storage::disk('local');
+
+            $disk->assertExists([
+                $asset->path,
+                $asset->thumbnail_path,
+            ]);
+
+            $main = getimagesize($disk->path($asset->path));
+            $thumb = getimagesize($disk->path($asset->thumbnail_path));
+
+            $this->assertSame(1920, $main[0]);
+            $this->assertSame(1584, $main[1]);
+            $this->assertSame(480, $thumb[0]);
+            $this->assertSame(396, $thumb[1]);
+
+            $this->get(
+                route('portfolio.media.show', $asset->uuid)
+            )->assertNotFound();
+        } finally {
+            ini_set('memory_limit', $previousLimit);
+        }
+    }
+    public function test_image_exceeding_maximum_side_is_rejected(): void
+    {
+        $before = MediaAsset::count();
+
+        $file = UploadedFile::fake()->image(
+            'oversized-side.png',
+            8001,
+            10
+        );
+
+        try {
+            $this->media->upload($this->admin, $file);
+            $this->fail('Expected oversized image rejection.');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString(
+                '8000 px',
+                $e->errors()['file'][0]
+            );
+        }
+
+        $this->assertSame($before, MediaAsset::count());
+    }
+
+    public function test_image_exceeding_maximum_pixels_is_rejected(): void
+    {
+        $previousLimit = ini_set('memory_limit', '384M');
+
+        $this->assertNotFalse($previousLimit);
+
+        try {
+            $before = MediaAsset::count();
+
+            $file = UploadedFile::fake()->image(
+                'oversized-pixels.png',
+                5100,
+                5000
+            );
+
+            try {
+                $this->media->upload($this->admin, $file);
+                $this->fail('Expected oversized image rejection.');
+            } catch (ValidationException $e) {
+                $this->assertStringContainsString(
+                    '25 megapixels',
+                    $e->errors()['file'][0]
+                );
+            }
+
+            $this->assertSame($before, MediaAsset::count());
+        } finally {
+            ini_set('memory_limit', $previousLimit);
+        }
+    }
+    public function test_image_is_rejected_when_processing_memory_is_insufficient(): void
+    {
+        $before = MediaAsset::count();
+
+        $file = UploadedFile::fake()->image(
+            'memory-limit.jpg',
+            2000,
+            2000
+        );
+
+        $previousLimit = ini_get('memory_limit');
+
+        $limit = memory_get_usage(true) + (32 * 1024 * 1024);
+
+        $this->assertNotFalse(
+            ini_set('memory_limit', (string) $limit)
+        );
+
+        try {
+            try {
+                $this->media->upload($this->admin, $file);
+
+                $this->fail(
+                    'Expected insufficient memory rejection.'
+                );
+            } catch (ValidationException $e) {
+                $this->assertStringContainsString(
+                    'requires more processing memory',
+                    $e->errors()['file'][0]
+                );
+            }
+
+            $this->assertSame($before, MediaAsset::count());
+        } finally {
+            ini_set('memory_limit', $previousLimit);
+        }
+    }
 }

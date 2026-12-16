@@ -29,7 +29,12 @@ final class MediaResource extends Resource
         return $schema->components([
             FileUpload::make('file')->label('Media file')->disk('local')->preventFilePathTampering()->storeFiles(false)->previewable(false)
                 ->acceptedFileTypes(PrivateMediaFiles::ALLOWED_MIMES)->maxSize(10240)->required()->columnSpanFull()
-                ->helperText('JPEG, PNG, WebP up to 5 MB; PDF up to 10 MB. Images are optimized automatically. Files are private until referenced by public content.'),
+                ->helperText(
+                        'JPEG, PNG, WebP up to 5 MB; PDF up to 10 MB. '
+                        . 'Images must not exceed 25 megapixels or 8000 px on the longest side. '
+                        . 'Images are optimized automatically, subject to available processing memory. '
+                        . 'Files are private until referenced by public content.'
+                    ),
             TextInput::make('alt_text')->label('Alternative text')->maxLength(255)->columnSpanFull(),
         ]);
     }
